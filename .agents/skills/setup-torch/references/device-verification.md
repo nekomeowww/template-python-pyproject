@@ -1,6 +1,6 @@
 # Device verification
 
-Run every command from the repository root through the same selected Pixi manifest and environment that owns Torch. The commands below use this template's `pixi.toml` and default environment. For a non-default environment, add `-e ENVIRONMENT` to each `pixi run`; for another manifest, add `--manifest-path MANIFEST_PATH`. Use real names without shell angle-bracket placeholders.
+Run every command from the repository root through the same selected Pixi manifest and environment that owns Torch. The unqualified commands below assume Pixi can automatically discover the selected local manifest from the repository root. For a manifest outside that location or a repository with multiple manifests, add `--manifest-path MANIFEST_PATH` immediately after the `run` or `lock` subcommand. For a non-default environment, add `--environment ENVIRONMENT` to each `pixi run`. Use real names without shell angle-bracket placeholders.
 
 ## Version and backend report
 
@@ -52,14 +52,14 @@ The result must be `[2.0, 3.0]`. The printed `actual_device` is the verified run
 
 ## Lock and project checks
 
-For this template's default environment:
+With a local manifest and the default environment:
 
 ```bash
-pixi lock --manifest-path pixi.toml --check
-pixi run --manifest-path pixi.toml --environment default --locked test
+pixi lock --check
+pixi run --environment default --locked test
 ```
 
-For a non-default environment, replace `default` with its real name or append `-e ENVIRONMENT` to otherwise unqualified `pixi run` commands. Run device checks only on a host compatible with the selected Pixi platform; solving or installing a foreign target is not proof that its runtime works.
+For another manifest or environment, use its real path and name consistently, for example `pixi lock --manifest-path MANIFEST_PATH --check` and `pixi run --manifest-path MANIFEST_PATH --environment ENVIRONMENT --locked test`. Run device checks only on a host compatible with the selected Pixi platform; solving or installing a foreign target is not proof that its runtime works.
 
 ## Diagnosis order
 
