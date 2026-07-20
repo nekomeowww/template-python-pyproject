@@ -6,7 +6,7 @@ A publishable, typed Python 3.13 package template whose project metadata, build 
 - Pixi owns the interpreter, development tools, supported platforms, tasks, editable package, and lock-file inputs.
 - Ruff, ty, and pytest provide formatting, linting, type checking, and tests.
 - GitHub Actions runs the same locked quality gate on Linux, Windows, and macOS.
-- Repository-local agent Skills document Pixi usage and optional PyTorch setup.
+- Repository-local agent Skills document Pixi usage, Docker Buildx workflows, and optional PyTorch setup.
 
 ## Quick start
 
@@ -56,13 +56,14 @@ For editor language services and debugging, select the interpreter inside `.pixi
 
 The package uses a `src/` layout and ships `src/python_package/py.typed`. That marker declares the distribution's inline annotations to type checkers under [PEP 561](https://peps.python.org/pep-0561/). Keep the marker included when renaming or extending the package so downstream users can type-check calls into the installed distribution.
 
-## Optional PyTorch support
+## Repository Skills and optional PyTorch support
 
-PyTorch is intentionally absent from the default manifest and lock file. The repository includes three agent Skills under `.agents/skills/`:
+PyTorch is intentionally absent from the default manifest and lock file. The repository includes four agent Skills under `.agents/skills/`:
 
 - [`$use-pixi`](.agents/skills/use-pixi/SKILL.md) explains Pixi manifests, targets, features, environments, tasks, lock files, CI, and editor boundaries.
 - [`$install-torch`](.agents/skills/install-torch/SKILL.md) installs an explicitly selected backend using a compatible `torch`, `torchvision`, and `torchaudio` release trio.
 - [`$setup-torch`](.agents/skills/setup-torch/SKILL.md) inspects the host, proposes CPU, MPS, or a concrete CUDA wheel channel, delegates installation to `$install-torch`, and verifies the actual runtime device with computation.
+- [`$use-docker-buildx-for-building`](.agents/skills/use-docker-buildx-for-building/SKILL.md) inspects repository evidence to derive an explicit-platform Buildx build, loaded image name, and bounded runtime smoke check without guessing Dockerfile context or image identity.
 
 Always keep `torch`, `torchvision`, and `torchaudio` aligned to one release group published by PyTorch. The CUDA value printed by `nvidia-smi` describes the maximum CUDA level supported by the driver; it does not report an installed CUDA toolkit and does not prove that `nvcc` is available.
 
@@ -70,7 +71,7 @@ Always keep `torch`, `torchvision`, and `torchaudio` aligned to one release grou
 
 ```text
 .
-├── .agents/skills/       # Pixi and optional PyTorch agent guidance
+├── .agents/skills/       # Pixi, Docker Buildx, and optional PyTorch guidance
 ├── .github/workflows/    # Three-OS GitHub Actions checks
 ├── .vscode/              # Recommended extensions and editor setup
 ├── src/python_package/   # Typed package source and py.typed marker
